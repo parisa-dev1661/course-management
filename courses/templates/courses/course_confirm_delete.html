@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حذف دوره</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #f8f5fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px #00000012;
+            text-align: center;
+            max-width: 450px;
+        }
+
+        h2 {
+            color: #7845aa;
+        }
+
+        p {
+            color: #554763;
+            line-height: 2;
+        }
+
+        button, .cancel {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: Tahoma;
+            font-size: 14px;
+        }
+
+        button {
+            background: #d94d80;
+            color: white;
+        }
+
+        .cancel {
+            background: #eee5f5;
+            color: #7845aa;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>حذف دوره</h2>
+
+    <p>
+        آیا مطمئن هستید که می‌خواهید دوره
+        <strong>{{ course.title }}</strong>
+        را حذف کنید؟
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">بله، حذف شود</button>
+        <a href="{% url 'course_detail' course.pk %}" class="cancel">
+            انصراف
+        </a>
+    </form>
+
+</div>
+
+</body>
+</html>

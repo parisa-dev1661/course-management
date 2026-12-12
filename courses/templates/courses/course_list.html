@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه مدیریت دوره‌های آموزشی</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, sans-serif;
+            background: #f8f5fc;
+            color: #332744;
+        }
+
+        header {
+            background: linear-gradient(120deg, #7141a8, #d66aaf);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 { margin: 0 0 12px; }
+
+        .account-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .account-links a {
+            color: #7845aa;
+            background: white;
+            padding: 11px 20px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .account-links button {
+            background: white;
+            color: #7845aa;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px #0000000c;
+            margin-bottom: 25px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #e4d8ee;
+            border-radius: 9px;
+            font-family: inherit;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button, .add-btn {
+            background: #7845aa;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .add-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background: #d65da8;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            padding: 23px;
+            box-shadow: 0 5px 20px #0000000b;
+            border-top: 4px solid #b77bd0;
+        }
+
+        .course-card h2 {
+            color: #7845aa;
+        }
+
+        .course-card p {
+            line-height: 1.9;
+        }
+
+        .course-card a {
+            color: #7845aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 35px 0;
+        }
+
+        .pagination a {
+            color: #7845aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>سامانه مدیریت دوره‌های آموزشی</h1>
+    <p>دوره مورد علاقه خود را پیدا کنید و یادگیری را شروع کنید.</p>
+
+    <div class="account-links">
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'my_courses' %}">دوره‌های من</a>
+
+            {% if user.is_staff %}
+                <a href="/admin/">پنل مدیریت</a>
+            {% endif %}
+
+            <form method="post" action="{% url 'student_logout' %}">
+                {% csrf_token %}
+                <button type="submit">خروج از حساب</button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'student_login' %}">ورود دانشجو</a>
+
+            <a href="{% url 'student_register' %}">ثبت‌نام دانشجو</a>
+
+        {% endif %}
+
+    </div>
+</header>
+
+<div class="container">
+
+    <section class="toolbar">
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="جست‌وجوی عنوان، توضیحات یا مدرس..."
+                value="{{ query }}"
+            >
+
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین</option>
+                <option value="cheapest" {% if sort == 'cheapest' %}selected{% endif %}>ارزان‌ترین</option>
+                <option value="expensive" {% if sort == 'expensive' %}selected{% endif %}>گران‌ترین</option>
+            </select>
+
+            <button type="submit">جست‌وجو</button>
+
+        </form>
+
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'course_create' %}" class="add-btn">
+                + ثبت دوره جدید
+            </a>
+        {% endif %}
+
+    </section>
+
+    <div class="course-grid">
+
+        {% for course in page_obj %}
+
+            <article class="course-card">
+
+                <h2>{{ course.title }}</h2>
+
+                <p><strong>مدرس:</strong> {{ course.instructor }}</p>
+
+                <p><strong>ظرفیت:</strong> {{ course.capacity }} نفر</p>
+
+                <p><strong>هزینه:</strong> {{ course.fee }} تومان</p>
+
+                <p>{{ course.description|truncatewords:20 }}</p>
+
+                <a href="{% url 'course_detail' course.pk %}">
+                    مشاهده جزئیات دوره
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>دوره‌ای پیدا نشد!</h3>
+                <p>عبارت جست‌وجو را تغییر دهید.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query|urlencode }}&sort={{ sort }}&page={{ page_obj.previous_page_number }}">قبلی</a>
+            {% endif %}
+
+            <span>
+                صفحه {{ page_obj.number }}
+                از {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?q={{ query|urlencode }}&sort={{ sort }}&page={{ page_obj.next_page_number }}">بعدی</a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

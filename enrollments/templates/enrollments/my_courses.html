@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>دوره‌های من</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f8f0fc, #fcebf5);
+            margin: 0;
+            padding: 35px 15px;
+            color: #443451;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #7845aa;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .course-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #7845aa15;
+        }
+
+        .course-card h3 {
+            color: #9656bd;
+        }
+
+        .course-card p {
+            line-height: 2;
+        }
+
+        button {
+            background: linear-gradient(135deg, #9656bd, #d66aaf);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: Tahoma;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 15px;
+        }
+
+        a {
+            color: #7845aa;
+            text-decoration: none;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>دوره‌های من</h2>
+
+    {% if enrollments %}
+        {% for enrollment in enrollments %}
+
+            <div class="course-card">
+
+                <h3>{{ enrollment.course.title }}</h3>
+
+                <p>{{ enrollment.course.description }}</p>
+
+                <p>
+                    مدرس:
+                    {{ enrollment.course.instructor }}
+                </p>
+
+                <p>
+                    هزینه:
+                    {{ enrollment.course.fee }} تومان
+                </p>
+
+                <p>
+                    تاریخ ثبت‌نام:
+                    {{ enrollment.enrolled_at|date:"Y/m/d" }}
+                </p>
+
+                <form method="post"
+                      action="{% url 'cancel_enrollment' enrollment.id %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        لغو ثبت‌نام
+                    </button>
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            هنوز در هیچ دوره‌ای ثبت‌نام نکرده‌اید.
+        </div>
+
+    {% endif %}
+
+    <a class="back" href="{% url 'course_list' %}">
+        بازگشت به فهرست دوره‌ها
+    </a>
+
+</div>
+
+</body>
+</html>
+

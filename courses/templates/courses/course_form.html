@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ثبت دوره جدید</title>
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background-color: #f4f4f4;
+            margin: 40px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>
+    {% if edit_mode %}
+        ویرایش دوره
+    {% else %}
+        ثبت دوره جدید
+    {% endif %}
+</h1>
+    <p style="text-align:center;">
+    <a href="{% url 'course_create' %}">
+        ثبت دوره جدید
+    </a>
+</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">ثبت دوره</button>
+    </form>
+
+    <p style="text-align:center;">
+        <a href="/">بازگشت به لیست دوره‌ها</a>
+    </p>
+
+</body>
+</html>

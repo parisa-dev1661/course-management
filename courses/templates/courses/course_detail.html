@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ course.title }}</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #f8f5fc;
+            color: #332744;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px #0000000c;
+        }
+
+        h1, h2 { color: #7845aa; }
+
+        .info {
+            background: #f7effb;
+            padding: 18px;
+            border-radius: 12px;
+            line-height: 2.2;
+        }
+
+        .session {
+            border-right: 4px solid #d66aaf;
+            padding: 12px 18px;
+            margin: 15px 0;
+            background: #fcf8fd;
+            border-radius: 8px;
+        }
+
+        a {
+            color: #7845aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .enroll-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7effb;
+            border-radius: 14px;
+        }
+
+        .enroll-button {
+            background: linear-gradient(135deg, #9656bd, #d66aaf);
+            color: white;
+            border: none;
+            padding: 13px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: Tahoma, sans-serif;
+        }
+
+        .enroll-button:hover { opacity: 0.9; }
+
+        .actions {
+            margin-top: 25px;
+            line-height: 2.5;
+        }
+
+        .delete-link { color: #d94d80; }
+
+        .session-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .add-session {
+            display: inline-block;
+            margin: 12px 0;
+            padding: 11px 20px;
+            background: linear-gradient(135deg, #9656bd, #d66aaf);
+            color: white;
+            border-radius: 9px;
+        }
+
+        .session-delete {
+            color: #d94d80;
+        }
+
+        .messages { margin-bottom: 20px; }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+
+        .success {
+            background: #e9f8ef;
+            color: #267344;
+        }
+
+        .error {
+            background: #fdecef;
+            color: #bd3157;
+        }
+
+        .warning {
+            background: #fff5e5;
+            color: #98621b;
+        }
+
+        .full {
+            color: #bd3157;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ course.title }}</h1>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="info">
+        <p><strong>مدرس:</strong> {{ course.instructor }}</p>
+        <p><strong>ظرفیت کل:</strong> {{ course.capacity }} نفر</p>
+        <p><strong>تعداد ثبت‌نام‌شده:</strong> {{ enrolled_count }} نفر</p>
+        <p><strong>ظرفیت باقی‌مانده:</strong> {{ remaining_capacity }} نفر</p>
+        <p><strong>هزینه:</strong> {{ course.fee }} تومان</p>
+        <p><strong>زمان برگزاری:</strong> {{ course.schedule }}</p>
+    </div>
+
+    <h2>توضیحات دوره</h2>
+    <p>{{ course.description|linebreaks }}</p>
+
+    <h2>جلسات دوره</h2>
+
+    {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'session_create' course.id %}" class="add-session">
+            + افزودن جلسه جدید
+        </a>
+    {% endif %}
+
+    {% for session in course.sessions.all %}
+        <div class="session">
+
+            <h3>{{ session.title }}</h3>
+
+            <p>{{ session.description|default:"توضیحی ثبت نشده است." }}</p>
+
+            <p>تاریخ: {{ session.date|date:"Y/m/d H:i" }}</p>
+
+            <p>مدت: {{ session.duration }} دقیقه</p>
+
+            {% if user.is_authenticated and user.is_staff %}
+                <div class="session-actions">
+
+                    <a href="{% url 'session_edit' session.id %}">
+                        ✏️ ویرایش جلسه
+                    </a>
+
+                    <a href="{% url 'session_delete' session.id %}" class="session-delete">
+                        🗑️ حذف جلسه
+                    </a>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <p>هنوز جلسه‌ای برای این دوره تعریف نشده است.</p>
+    {% endfor %}
+
+    <div class="enroll-section">
+        <h2>ثبت‌نام در دوره</h2>
+
+        {% if remaining_capacity > 0 %}
+
+            {% if user.is_authenticated %}
+                <p>برای شرکت در این دوره روی دکمه زیر کلیک کنید.</p>
+
+                <form method="post" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="enroll-button">
+                        ثبت‌نام در این دوره
+                    </button>
+                </form>
+
+            {% else %}
+                <p>برای ثبت‌نام ابتدا وارد حساب کاربری خود شوید.</p>
+                <a href="{% url 'student_login' %}">
+                    ورود به حساب دانشجویی
+                </a>
+            {% endif %}
+
+        {% else %}
+            <p class="full">ظرفیت این دوره تکمیل شده است.</p>
+        {% endif %}
+    </div>
+
+    <div class="actions">
+
+        {% if user.is_authenticated and user.is_staff %}
+
+            <p>
+                <a href="{% url 'course_edit' course.pk %}">
+                    ✏️ ویرایش اطلاعات دوره
+                </a>
+            </p>
+
+            <p>
+                <a href="{% url 'course_delete' course.pk %}" class="delete-link">
+                    🗑️ حذف دوره
+                </a>
+            </p>
+
+        {% endif %}
+
+        <p>
+            <a href="{% url 'course_list' %}">
+                بازگشت به فهرست دوره‌ها
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

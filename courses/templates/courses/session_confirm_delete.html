@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حذف جلسه</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f8eaff, #ffeaf3);
+            margin: 0;
+            padding: 60px 15px;
+            color: #49304f;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(120, 70, 130, 0.12);
+        }
+
+        h2 {
+            color: #a64c83;
+        }
+
+        p {
+            line-height: 2;
+            color: #705c76;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, a {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-family: Tahoma, sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #d65b83;
+            color: white;
+        }
+
+        .back-btn {
+            background: #f3e5f6;
+            color: #754784;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>حذف جلسه</h2>
+
+    <p>
+        آیا مطمئنی می‌خواهی جلسه
+        <strong>{{ session.title }}</strong>
+        را از دوره
+        <strong>{{ course.title }}</strong>
+        حذف کنی؟
+    </p>
+
+    <p>این عملیات قابل بازگشت نیست.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="buttons">
+            <button type="submit">بله، حذف شود</button>
+
+            <a href="{% url 'course_detail' course.pk %}" class="back-btn">
+                انصراف
+            </a>
+        </div>
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -137,5 +137,7 @@ STATIC_URL = 'static/'
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+
     },
 }
+LOGIN_URL = 'student_login'

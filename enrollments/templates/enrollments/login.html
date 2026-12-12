@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ورود دانشجو</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f8f0fc, #fcebf5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .login-box {
+            background: white;
+            width: 380px;
+            max-width: 85%;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 8px 30px #7845aa20;
+        }
+
+        h2 {
+            color: #7845aa;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 8px 0 16px;
+            border: 1px solid #e4d3ee;
+            border-radius: 10px;
+            font-family: Tahoma;
+        }
+
+        label {
+            color: #554365;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #9656bd, #d66aaf);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: Tahoma;
+        }
+
+        .errorlist {
+            color: #d94d80;
+            font-size: 13px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #9656bd;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h2>ورود به حساب دانشجویی</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">ورود</button>
+    </form>
+
+    <div class="links">
+        حساب کاربری نداری؟
+        <a href="{% url 'student_register' %}">ثبت‌نام کن</a>
+    </div>
+
+</div>
+
+</body>
+</html>

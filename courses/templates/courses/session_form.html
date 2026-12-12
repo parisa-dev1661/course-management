@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if edit_mode %}ویرایش جلسه{% else %}افزودن جلسه{% endif %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f8eaff, #ffeaf3);
+            margin: 0;
+            padding: 40px 15px;
+            color: #49304f;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(120, 70, 130, 0.12);
+        }
+
+        h2 {
+            text-align: center;
+            color: #874b9c;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #967e9d;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5cce9;
+            border-radius: 10px;
+            font-family: Tahoma, sans-serif;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #b16ac5;
+            box-shadow: 0 0 5px #e6c1ee;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .errorlist {
+            color: #d33;
+            font-size: 13px;
+            padding-right: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .back-btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-family: Tahoma, sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        button {
+            background: #a45bb5;
+            color: white;
+        }
+
+        button:hover {
+            background: #874b9c;
+        }
+
+        .back-btn {
+            background: #f3e5f6;
+            color: #754784;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>
+        {% if edit_mode %}
+            ویرایش جلسه
+        {% else %}
+            افزودن جلسه جدید
+        {% endif %}
+    </h2>
+
+    <p class="subtitle">
+        دوره: {{ course.title }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {{ field.errors }}
+        {% endfor %}
+
+        <div class="buttons">
+            <button type="submit">
+                {% if edit_mode %}
+                    ذخیره تغییرات
+                {% else %}
+                    ثبت جلسه
+                {% endif %}
+            </button>
+
+            <a href="{% url 'course_detail' course.pk %}" class="back-btn">
+                بازگشت
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>
